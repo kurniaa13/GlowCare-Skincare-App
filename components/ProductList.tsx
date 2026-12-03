@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { SkincareProduct } from '../types';
 import { ProductCard } from './ProductCard';
+import { colors } from '@/styles';
 
 interface ProductListProps {
   products: SkincareProduct[];
@@ -22,7 +23,7 @@ export const ProductList: React.FC<ProductListProps> = ({
 }) => {
   return (
     <View>
-      <Text style={styles.sectionTitle}>Katalog Produk Skincare</Text>
+      <Text style={styles.sectionTitle}>🌿 Katalog Produk Skincare</Text>
       {products.length === 0 ? (
         <Text style={styles.emptyText}>Belum ada produk pada kategori ini.</Text>
       ) : null}
@@ -42,14 +43,14 @@ export const ProductList: React.FC<ProductListProps> = ({
 
 const styles = StyleSheet.create({
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#881337',
+    fontSize: 17,
+    fontWeight: '800',
+    color: colors.primaryDark,
     marginBottom: 10,
   },
   emptyText: {
     fontSize: 12,
-    color: '#9F1239',
+    color: colors.primaryDeep,
     marginBottom: 10,
   },
 });

@@ -57,7 +57,7 @@ export default function DocsIndexPage() {
 
         {/* Contoh inline style (Modul 2): style ditulis langsung di komponen */}
         <Text style={{ textAlign: 'center', color: '#999999', marginTop: 10 }}>
-          GlowCare Skincare Guide
+          GlowSpa Care · Skincare Guide
         </Text>
       </ScrollView>
     </SafeAreaView>

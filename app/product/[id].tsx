@@ -7,7 +7,7 @@ import { Loading } from '@/components/Loading';
 import { PageButton } from '@/components/PageButton';
 import { StatCard } from '@/components/StatCard';
 import { getGuidePathForCategory } from '@/data/guides';
-import { pageStyles } from '@/styles';
+import { colors, pageStyles, radius, shadow } from '@/styles';
 import { isFavorite, toggleFavorite } from '@/services/productFavoriteService';
 import { getProductById, PRODUCT_NOT_FOUND } from '@/services/productService';
 import type { SkincareProduct } from '@/types';
@@ -142,9 +142,10 @@ export default function ProductDetailPage() {
 const styles = StyleSheet.create({
   image: {
     width: '100%',
-    height: 260,
-    borderRadius: 12,
-    backgroundColor: '#F9FAFB',
+    height: 280,
+    borderRadius: radius.lg,
+    backgroundColor: colors.white,
+    ...shadow.card,
   },
   categoryRow: {
     flexDirection: 'row',
@@ -155,13 +156,19 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#9F1239',
+    color: colors.primaryDeep,
     textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    backgroundColor: colors.rose100,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
   },
   stockBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
   },
   stockText: {
     fontSize: 10,
@@ -177,9 +184,9 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   priceText: {
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: '800',
-    color: '#881337',
+    color: colors.primaryDark,
     marginTop: 6,
   },
   statsRow: {

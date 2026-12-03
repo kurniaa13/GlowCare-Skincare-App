@@ -1,34 +1,39 @@
 import { StyleSheet } from 'react-native';
+import { colors, radius } from './theme';
 
 // External styling (Modul 2): style tombol dipakai bersama oleh PageButton.
 export const buttonStyles = StyleSheet.create({
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     paddingVertical: 12,
-    borderRadius: 10,
-    backgroundColor: '#BE123C',
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
     borderWidth: 1,
-    borderColor: '#BE123C',
+    borderColor: colors.primary,
+    boxShadow: '0 4px 10px rgba(190, 18, 60, 0.25)',
   },
   buttonOutline: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#BE123C',
+    backgroundColor: colors.white,
+    borderColor: colors.rose300,
+    boxShadow: 'none',
   },
   buttonDisabled: {
-    backgroundColor: '#9CA3AF',
-    borderColor: '#9CA3AF',
+    backgroundColor: '#D1D5DB',
+    borderColor: '#D1D5DB',
+    boxShadow: 'none',
   },
   buttonPressed: {
     opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
   text: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: colors.white,
   },
   textOutline: {
-    color: '#BE123C',
+    color: colors.primary,
   },
 });

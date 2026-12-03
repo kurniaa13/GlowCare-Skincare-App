@@ -1,6 +1,6 @@
-# GlowCare Skincare App (MAGMA-Mobile-App)
+# GlowSpa Care
 
-Aplikasi katalog skincare — Expo SDK 57 + Expo Router + TypeScript.
+Aplikasi skincare & spa treatment — Expo SDK 57 + Expo Router + TypeScript.
 
 ## Menjalankan
 
