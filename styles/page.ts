@@ -1,48 +1,50 @@
 import { StyleSheet } from 'react-native';
+import { colors, radius, shadow } from './theme';
 
 // External styling (Modul 2): style layar-layar baru dipisah dari file screen.
-// Warna mengikuti palet GlowCare yang sudah dipakai di HeaderBanner / ProductCard.
+// Warna mengikuti palet GlowSpa Care (lihat styles/theme.ts).
 export const pageStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFF1F2',
+    backgroundColor: colors.rose50,
   },
   content: {
-    padding: 16,
+    padding: 18,
   },
   title: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
-    color: '#881337',
+    color: colors.primaryDark,
   },
   subtitle: {
     fontSize: 12,
-    color: '#9F1239',
+    color: colors.primaryDeep,
     marginTop: 2,
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#881337',
-    marginTop: 20,
+    fontWeight: '800',
+    color: colors.primaryDark,
+    marginTop: 22,
     marginBottom: 10,
   },
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: colors.white,
+    borderRadius: radius.md,
+    padding: 14,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: colors.line,
+    ...shadow.soft,
   },
   bodyText: {
     fontSize: 13,
-    lineHeight: 20,
-    color: '#1F2937',
+    lineHeight: 21,
+    color: colors.text,
   },
   mutedText: {
-    fontSize: 11,
-    lineHeight: 16,
-    color: '#6B7280',
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.muted,
   },
 });

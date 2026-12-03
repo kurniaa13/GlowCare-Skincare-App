@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { colors, radius, shadow } from '@/styles';
 
 interface StatCardProps {
   label: string;
@@ -18,12 +19,13 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 10,
+    borderRadius: radius.md,
+    padding: 12,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#FECDD3',
+    borderColor: colors.rose200,
+    ...shadow.soft,
   },
-  value: { fontSize: 16, fontWeight: '800', color: '#881337' },
+  value: { fontSize: 18, fontWeight: '800', color: colors.primaryDark },
   label: { fontSize: 10, color: '#9F1239', marginTop: 2, textAlign: 'center' },
 });

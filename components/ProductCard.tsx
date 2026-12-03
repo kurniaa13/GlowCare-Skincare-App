@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
 import { SkincareProduct } from '../types';
+import { colors, radius, shadow } from '@/styles';
 
 interface ProductCardProps {
   item: SkincareProduct;
@@ -85,19 +86,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: colors.white,
+    borderRadius: radius.lg,
     padding: 12,
-    marginBottom: 12,
+    marginBottom: 14,
     flexDirection: 'row',
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: colors.line,
+    ...shadow.card,
   },
   productImage: {
-    width: 90,
-    height: 90,
-    borderRadius: 8,
-    backgroundColor: '#F9FAFB',
+    width: 104,
+    height: 104,
+    borderRadius: radius.md,
+    backgroundColor: colors.rose50,
   },
   details: {
     flex: 1,
@@ -111,9 +113,15 @@ const styles = StyleSheet.create({
   },
   categoryText: {
     fontSize: 10,
-    fontWeight: '700',
-    color: '#9F1239',
+    fontWeight: '800',
+    color: colors.primaryDeep,
     textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    backgroundColor: colors.rose100,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
   },
   heart: {
     fontSize: 18,
@@ -124,45 +132,45 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stockBadge: {
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: radius.pill,
   },
   stockText: {
     fontSize: 9,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   productName: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
-    color: '#1F2937',
-    marginTop: 2,
+    color: colors.text,
+    marginTop: 6,
   },
   ratingText: {
     fontSize: 11,
-    color: '#D97706',
-    fontWeight: '600',
+    color: '#B45309',
+    fontWeight: '700',
     marginTop: 2,
   },
   bottomRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 6,
+    marginTop: 8,
   },
   priceText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
-    color: '#881337',
+    color: colors.primaryDark,
   },
   buyButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: radius.pill,
   },
   buyButtonText: {
-    color: '#FFFFFF',
+    color: colors.white,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '800',
   },
 });
