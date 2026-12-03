@@ -52,6 +52,8 @@ function RootLayoutNav() {
         <Stack.Screen name="modul4-vault" options={{ title: 'Brankas Token' }} />
         <Stack.Screen name="modul4-cloud" options={{ title: 'Cek Koneksi Cloud' }} />
         <Stack.Screen name="modul4-missions" options={{ title: 'Jadwal Perawatan' }} />
+        {/* Modul 5: Device Access (expo-location + expo-notifications) */}
+        <Stack.Screen name="location" options={{ title: 'Outlet Terdekat' }} />
       </Stack>
     </>
   );
