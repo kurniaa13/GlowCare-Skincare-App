@@ -8,7 +8,7 @@
 //         3.1 Main View Component
 //             4.1 Title
 //             4.2 Button "Ambil Lokasi"
-//             4.3 Informasi Lokasi (latitude, longitude, accuracy)
+//             4.3 Informasi Lokasi (latitude, longitude, accuracy) + outlet terdekat
 // 1.3 STYLESHEET SECTION
 // ============================================================================
 
@@ -17,6 +17,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 import * as Location from 'expo-location';
 import { notify } from '@/lib/notify';
+import { sortOutletsByDistance } from '@/utils/geo';
 import { colors, radius, shadow } from '@/styles';
 
 // 1.2 EXPORT DEFAULT FUNCTION
@@ -52,15 +53,21 @@ export default function LocationScreen() {
     }
   };
 
+  // Outlet terdekat dihitung dari coords (hanya jika location sudah ada).
+  const ranked = location
+    ? sortOutletsByDistance(location.coords.latitude, location.coords.longitude)
+    : [];
+  const nearest = ranked[0];
+
   // 2.3 MAIN RENDER SECTION
   return (
     // 3.1 MAIN VIEW COMPONENT
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* 4.1 TITLE */}
       <Text style={styles.icon}>📍</Text>
-      <Text style={styles.title}>Lokasi Saya</Text>
+      <Text style={styles.title}>Outlet GlowSpa Terdekat</Text>
       <Text style={styles.subtitle}>
-        Ambil lokasimu untuk melihat koordinat GPS perangkat.
+        Ambil lokasimu, lalu kami hitung outlet GlowSpa Care yang paling dekat.
       </Text>
 
       {/* 4.2 BUTTON */}
@@ -95,6 +102,22 @@ export default function LocationScreen() {
               {location.coords.accuracy != null ? `${location.coords.accuracy.toFixed(1)} m` : '-'}
             </Text>
           </View>
+        </View>
+      )}
+
+      {nearest && (
+        <View style={[styles.card, styles.nearestCard]}>
+          <Text style={styles.nearestLabel}>OUTLET TERDEKAT</Text>
+          <Text style={styles.nearestName}>{nearest.outlet.name}</Text>
+          <Text style={styles.nearestDistance}>± {nearest.km.toFixed(1)} km dari lokasimu</Text>
+
+          <Text style={styles.listTitle}>Semua outlet</Text>
+          {ranked.map(({ outlet, km }) => (
+            <View key={outlet.id} style={styles.row}>
+              <Text style={styles.label}>{outlet.city}</Text>
+              <Text style={styles.value}>{km.toFixed(1)} km</Text>
+            </View>
+          ))}
         </View>
       )}
     </ScrollView>
@@ -134,4 +157,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   label: { fontSize: 13, color: colors.muted },
   value: { fontSize: 13, fontWeight: '700', color: colors.text },
+  nearestCard: { backgroundColor: colors.goldSoft, borderColor: '#F1E2B5' },
+  nearestLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 1, color: '#7A5C14' },
+  nearestName: { fontSize: 18, fontWeight: '800', color: colors.primaryDark },
+  nearestDistance: { fontSize: 13, color: colors.text, marginBottom: 6 },
+  listTitle: { fontSize: 12, fontWeight: '800', color: '#7A5C14', marginTop: 6 },
 });
