@@ -74,4 +74,13 @@ export const skincareData: SkincareProduct[] = [
     image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400',
     isReady: true,
   },
+    {
+    id: 'skin-',
+    name: 'apa yaaa',
+    category: 'Cleanser',
+    price: 200000,
+    rating: 5.0,
+    image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400',
+    isReady: true,
+  },
 ];
