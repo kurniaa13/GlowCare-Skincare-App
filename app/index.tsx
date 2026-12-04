@@ -161,6 +161,18 @@ export default function HomePage() {
           <PageButton title="Keluar & Kunci Aplikasi" variant="outline" onPress={signOut} />
         </View>
 
+        {/* Modul 5: Device Access (expo-location) */}
+        <Pressable style={styles.outletCard} onPress={() => router.push('/location' as any)}>
+          <View style={styles.outletIconBox}>
+            <Text style={styles.outletIcon}>📍</Text>
+          </View>
+          <View style={styles.outletTextBox}>
+            <Text style={styles.outletTitle}>Outlet GlowSpa Terdekat</Text>
+            <Text style={styles.outletDesc}>Ambil lokasimu dan temukan outlet yang paling dekat.</Text>
+          </View>
+          <Text style={styles.outletArrow}>›</Text>
+        </Pressable>
+
         <View style={styles.searchRow}>
           <TextInput
             style={styles.input}
@@ -233,6 +245,31 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     ...shadow.card,
   },
+  outletCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 18,
+    padding: 14,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: '#F1E2B5',
+    backgroundColor: colors.goldSoft,
+    ...shadow.soft,
+  },
+  outletIconBox: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  outletIcon: { fontSize: 24 },
+  outletTextBox: { flex: 1 },
+  outletTitle: { fontSize: 15, fontWeight: '800', color: colors.primaryDark },
+  outletDesc: { fontSize: 11, color: '#7A5C14', marginTop: 2, lineHeight: 16 },
+  outletArrow: { fontSize: 28, color: '#7A5C14', fontWeight: '300' },
   accountHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: {
     width: 42,
