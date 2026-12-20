@@ -54,7 +54,8 @@ function RootLayoutNav() {
         <Stack.Screen name="modul4-missions" options={{ title: 'Jadwal Perawatan' }} />
         {/* Modul 5: Device Access (lokasi + dokumen) */}
         <Stack.Screen name="location" options={{ title: 'Outlet Terdekat' }} />
-        <Stack.Screen name="document" options={{ title: 'Dokumen' }} />
+                {/* Modul 6: Push Notification */}
+        <Stack.Screen name="push" options={{ title: 'Push Notification' }} />
       </Stack>
     </>
   );
