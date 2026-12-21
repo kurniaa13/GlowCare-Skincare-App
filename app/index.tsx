@@ -173,6 +173,22 @@ export default function HomePage() {
           <Text style={styles.outletArrow}>›</Text>
         </Pressable>
 
+        {/* Modul 6: Push Notification (lokal + push jarak jauh) */}
+        <View style={styles.notifCard}>
+          <Text style={styles.notifTitle}>🔔 Pengingat & Notifikasi</Text>
+          <Text style={styles.notifDesc}>Atur pengingat rutinitas skincare dan terima promo langsung dari GlowSpa.</Text>
+          <View style={styles.featureRow}>
+            <Pressable style={styles.featureTile} onPress={() => router.push('/local' as any)}>
+              <Text style={styles.featureIcon}>⏰</Text>
+              <Text style={styles.featureLabel}>Pengingat Skincare</Text>
+            </Pressable>
+            <Pressable style={styles.featureTile} onPress={() => router.push('/push' as any)}>
+              <Text style={styles.featureIcon}>📲</Text>
+              <Text style={styles.featureLabel}>Token Push</Text>
+            </Pressable>
+          </View>
+        </View>
+
         <View style={styles.searchRow}>
           <TextInput
             style={styles.input}
@@ -257,6 +273,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.goldSoft,
     ...shadow.soft,
   },
+  notifCard: {
+    gap: 10,
+    marginBottom: 18,
+    padding: 14,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.rose200,
+    backgroundColor: colors.white,
+    ...shadow.soft,
+  },
+  notifTitle: { fontSize: 15, fontWeight: '800', color: colors.primaryDark },
+  notifDesc: { fontSize: 11, color: colors.muted, lineHeight: 16 },
   outletIconBox: {
     width: 46,
     height: 46,
