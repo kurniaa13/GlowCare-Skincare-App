@@ -23,10 +23,11 @@ export const ProductList: React.FC<ProductListProps> = ({
 }) => {
   return (
     <View>
-      <Text style={styles.sectionTitle}>🌿 Katalog Produk Skincare</Text>
+      <Text style={styles.sectionTitle}>Katalog Produk Beauty & Skincare</Text>
       {products.length === 0 ? (
         <Text style={styles.emptyText}>Belum ada produk pada kategori ini.</Text>
       ) : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
       {products.map((product) => (
         <ProductCard
           key={product.id}
@@ -37,6 +38,7 @@ export const ProductList: React.FC<ProductListProps> = ({
           onToggleFavorite={onToggleFavorite}
         />
       ))}
+      </View>
     </View>
   );
 };

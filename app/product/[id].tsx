@@ -11,7 +11,7 @@ import { colors, pageStyles, radius, shadow } from '@/styles';
 import { isFavorite, toggleFavorite } from '@/services/productFavoriteService';
 import { getProductById, PRODUCT_NOT_FOUND } from '@/services/productService';
 import type { SkincareProduct } from '@/types';
-import { showAddedToCartAlert } from '@/utils/cart';
+import { addToCart } from '@/utils/cart';
 
 // Dynamic route: /product/82, /product/83, dst. (id dari API, detailnya diambil per id)
 export default function ProductDetailPage() {
@@ -99,7 +99,7 @@ export default function ProductDetailPage() {
             ]}
           >
             <Text style={[styles.stockText, { color: product.isReady ? '#15803D' : '#B91C1C' }]}>
-              {product.isReady ? 'Ready' : 'Habis'}
+              {product.isReady ? 'Ready' : product.inventoryManaged ? 'Habis' : 'Belum aktif'}
             </Text>
           </View>
         </View>
@@ -107,6 +107,11 @@ export default function ProductDetailPage() {
         <Text style={[pageStyles.title, styles.name]}>{product.name}</Text>
         <Text style={styles.ratingText}>⭐ {product.rating} / 5.0</Text>
         <Text style={styles.priceText}>Rp {product.price.toLocaleString('id-ID')}</Text>
+        {!product.inventoryManaged && <Text style={pageStyles.mutedText}>Harga referensi DummyJSON. Admin perlu menetapkan harga transaksi dan stok di Supabase.</Text>}
+        <View style={styles.descriptionCard}>
+          <Text style={styles.descriptionTitle}>Tentang produk</Text>
+          <Text style={styles.description}>{product.description ?? 'Deskripsi produk belum tersedia.'}</Text>
+        </View>
 
         <View style={styles.statsRow}>
           <StatCard label="Rating" value={product.rating} />
@@ -125,13 +130,13 @@ export default function ProductDetailPage() {
           <PageButton
             title="+ Beli"
             disabled={!product.isReady}
-            onPress={() => showAddedToCartAlert(product.name)}
+            onPress={() => addToCart(product)}
           />
-          <PageButton
+          {['Serum', 'Moisturizer', 'Sunscreen', 'Cleanser'].includes(product.category) && <PageButton
             title={`Baca Panduan ${product.category}`}
             variant="outline"
             onPress={() => router.push(`/docs/${getGuidePathForCategory(product.category)}`)}
-          />
+          />}
           <PageButton title="Kembali" variant="outline" onPress={handleBack} />
         </View>
       </ScrollView>
@@ -145,6 +150,7 @@ const styles = StyleSheet.create({
     height: 280,
     borderRadius: radius.lg,
     backgroundColor: colors.white,
+    resizeMode: 'contain',
     ...shadow.card,
   },
   categoryRow: {
@@ -189,6 +195,9 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
     marginTop: 6,
   },
+  descriptionCard: { marginTop: 16, padding: 14, borderRadius: radius.md, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  descriptionTitle: { color: colors.text, fontSize: 14, fontWeight: '800', marginBottom: 5 },
+  description: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   statsRow: {
     flexDirection: 'row',
     gap: 8,

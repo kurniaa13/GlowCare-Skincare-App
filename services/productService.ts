@@ -1,14 +1,11 @@
-import { getJson } from '@/services/http';
-import type { ProductCategory, SkincareProduct } from '@/types';
-import type { ProductApiItem, ProductsApiResponse } from '@/types/productApi';
-import { delay } from '@/utils/delay';
-import { usdToRupiah } from '@/utils/format';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { applyStock, getChanges, mergeProducts, type Change } from '@/services/adminProductService';
+import { dummyJsonProductApi } from '@/services/dummyJsonProductService';
+import { searchCatalog } from '@/services/catalogHybrid';
+import type { SkincareProduct } from '@/types';
 
-// External API publik (gratis): https://dummyjson.com
-const BASE_URL = 'https://dummyjson.com';
-const SKINCARE_CATEGORY = 'skin-care';
-
-// Nama error khusus: dipakai halaman detail untuk tahu bahwa produk memang tidak ada.
+const BEAUTY_CACHE_KEY = 'glowspa:dummyjson:beauty:v1';
+const CACHED_CATEGORIES = new Set(['Serum', 'Moisturizer', 'Sunscreen', 'Cleanser', 'Makeup', 'Nails', 'Fragrance', 'Beauty']);
 export const PRODUCT_NOT_FOUND = 'ProductNotFound';
 
 const notFoundError = (): Error => {
@@ -17,82 +14,95 @@ const notFoundError = (): Error => {
   return error;
 };
 
-// API tidak punya kategori Serum/Moisturizer/Sunscreen/Cleanser, jadi ditentukan dari
-// nama, deskripsi, dan tag produk.
-function detectCategory(item: ProductApiItem): ProductCategory {
-  const text = `${item.title} ${item.description} ${(item.tags ?? []).join(' ')}`.toLowerCase();
-  if (/sunscreen|sunblock|spf|sun protect/.test(text)) return 'Sunscreen';
-  if (/serum|essence|ampoule/.test(text)) return 'Serum';
-  if (/cleanser|cleansing|face wash|body wash|shower|soap|wash/.test(text)) return 'Cleanser';
-  return 'Moisturizer';
+function isCachedProduct(value: unknown): value is SkincareProduct {
+  if (!value || typeof value !== 'object') return false;
+  const product = value as Partial<SkincareProduct>;
+  return typeof product.id === 'string'
+    && typeof product.name === 'string'
+    && typeof product.category === 'string' && CACHED_CATEGORIES.has(product.category)
+    && typeof product.price === 'number' && Number.isFinite(product.price)
+    && typeof product.rating === 'number' && Number.isFinite(product.rating)
+    && typeof product.image === 'string' && /^https?:\/\//i.test(product.image);
 }
 
-// Mapping data mentah API -> Object aplikasi (SkincareProduct, tipe yang sama dengan Modul 1-2).
-function toSkincareProduct(item: ProductApiItem): SkincareProduct {
-  return {
-    id: String(item.id),
-    name: item.title,
-    category: detectCategory(item),
-    price: usdToRupiah(item.price),
-    rating: item.rating,
-    image: item.thumbnail,
-    isReady: item.stock > 0,
-    stock: item.stock,
-    discountPercentage: item.discountPercentage,
-  };
-}
-
-// Custom async function: kalau gagal, tunggu 1 detik (delay) lalu coba lagi.
-async function withRetry<T>(task: () => Promise<T>, retries = 1): Promise<T> {
+async function readCachedBeautyProducts(): Promise<SkincareProduct[]> {
   try {
-    return await task();
-  } catch (error) {
-    if (retries <= 0) throw error;
-    await delay(1000);
-    return withRetry(task, retries - 1);
+    const raw = await AsyncStorage.getItem(BEAUTY_CACHE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    // Cache hanya berisi metadata katalog. Harga/stok API tidak dipercaya untuk transaksi.
+    return parsed.filter(isCachedProduct).map((product) => ({
+      ...product,
+      stock: undefined,
+      isReady: false,
+      inventoryManaged: undefined,
+    }));
+  } catch {
+    return [];
   }
 }
 
-// Modul 3 - Kriteria 2: Custom Async Function (async/await).
+async function getBaseBeautyProducts(): Promise<SkincareProduct[]> {
+  try {
+    const products = await dummyJsonProductApi.getBeautyProducts();
+    try { await AsyncStorage.setItem(BEAUTY_CACHE_KEY, JSON.stringify(products)); } catch { /* cache bersifat best effort */ }
+    return products;
+  } catch (apiError) {
+    const cached = await readCachedBeautyProducts();
+    if (cached.length > 0) return cached;
+    throw apiError;
+  }
+}
+
 export async function getSkincareProducts(): Promise<SkincareProduct[]> {
-  const response = await withRetry(() =>
-    getJson<ProductsApiResponse>(`${BASE_URL}/products/category/${SKINCARE_CATEGORY}?limit=30`)
-  );
-  // Kriteria 1: JSON dimasukkan ke Object ber-interface ProductsApiResponse.
-  const body: ProductsApiResponse = response.data;
-  return body.products.map(toSkincareProduct);
+  const changes = await getChanges();
+  const apiProducts = await getBaseBeautyProducts();
+  const merged = mergeProducts(apiProducts, changes);
+  return applyStock(merged, changes);
 }
 
-// Modul 3 - Kriteria 3: new Promise + .then() + resolve() + reject().
-export function getProductById(id: string): Promise<SkincareProduct> {
-  return new Promise<SkincareProduct>((resolve, reject) => {
-    getJson<ProductApiItem>(`${BASE_URL}/products/${encodeURIComponent(id)}`)
-      .then((response) => {
-        const item = response.data;
-        if (response.success && item && item.category === SKINCARE_CATEGORY) {
-          resolve(toSkincareProduct(item));
-        } else {
-          reject(notFoundError());
-        }
-      })
-      .catch((error: unknown) => {
-        const status = (error as { status?: number }).status;
-        reject(status === 404 ? notFoundError() : error);
-      });
-  });
-}
+export async function getProductById(id: string): Promise<SkincareProduct> {
+  const changes = await getChanges();
+  const change = changes.find((item) => item.id === id);
+  if (change?.deleted) throw notFoundError();
+  if (change) return (await applyStock([change.data], changes))[0];
 
-// Modul 3 - Kriteria 3: Promise.reject() untuk validasi + chaining .then() + delay().
-export function searchProducts(name: string): Promise<SkincareProduct[]> {
-  const keyword = name.trim();
-  if (keyword.length < 3) {
-    return Promise.reject(new Error('Ketik minimal 3 huruf untuk mencari.'));
+  let product: SkincareProduct | undefined;
+  try {
+    product = await dummyJsonProductApi.getBeautyProduct(id);
+    const cache = await readCachedBeautyProducts();
+    if (!cache.some((item) => item.id === product!.id)) {
+      try { await AsyncStorage.setItem(BEAUTY_CACHE_KEY, JSON.stringify([...cache, product])); } catch { /* best effort */ }
+    }
+  } catch (error) {
+    product = (await readCachedBeautyProducts()).find((item) => item.id === id);
+    if (!product) {
+      if (error instanceof Error && error.name === PRODUCT_NOT_FOUND) throw error;
+      throw error;
+    }
   }
-  return delay(300) // jeda kecil agar tidak terlalu sering menembak API
-    .then(() => getJson<ProductsApiResponse>(`${BASE_URL}/products/search?q=${encodeURIComponent(keyword)}&limit=50`))
-    .then((response) =>
-      response.data.products
-        .filter((item) => item.category === SKINCARE_CATEGORY)
-        .map(toSkincareProduct)
-    );
+  if (!product) throw notFoundError();
+  return (await applyStock([product], changes))[0];
+}
+
+export async function searchProducts(name: string): Promise<SkincareProduct[]> {
+  const keyword = name.trim();
+  if (keyword.length < 3 || keyword.length > 50) {
+    throw new Error('Ketik 3 sampai 50 huruf untuk mencari.');
+  }
+  const changes: Change[] = await getChanges();
+  let apiResults: SkincareProduct[];
+  try {
+    apiResults = await dummyJsonProductApi.searchBeautyProducts(keyword);
+  } catch (apiError) {
+    const cached = await readCachedBeautyProducts();
+    if (cached.length === 0) throw apiError;
+    apiResults = searchCatalog(cached, keyword);
+  }
+  const matches = (product: SkincareProduct) =>
+    `${product.name} ${product.description ?? ''} ${product.category}`.toLocaleLowerCase().includes(keyword.toLocaleLowerCase());
+  const apiIds = new Set(apiResults.map((product) => product.id));
+  const relevantChanges = changes.filter((change) => apiIds.has(change.id) || matches(change.data));
+  return applyStock(mergeProducts(apiResults, relevantChanges), changes);
 }
