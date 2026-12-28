@@ -27,5 +27,5 @@ const styles = StyleSheet.create({
     ...shadow.soft,
   },
   value: { fontSize: 18, fontWeight: '800', color: colors.primaryDark },
-  label: { fontSize: 10, color: '#9F1239', marginTop: 2, textAlign: 'center' },
+  label: { fontSize: 10, color: colors.primaryDark, marginTop: 2, textAlign: 'center' },
 });

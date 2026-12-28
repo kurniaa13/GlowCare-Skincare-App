@@ -9,7 +9,7 @@ import type { Character } from '@/types/character';
 import { ErrorMessage } from '@/components/ErrorMessage';
 import { Loading } from '@/components/Loading';
 import { PageButton } from '@/components/PageButton';
-import { pageStyles } from '@/styles';
+import { colors, pageStyles } from '@/styles';
 
 // Rute: /character-explorer/search
 export default function SearchCharacterPage() {
@@ -96,11 +96,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#FECDD3',
+    borderColor: colors.rose200,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13,
-    color: '#1F2937',
+    color: colors.text,
   },
   list: { marginTop: 16 },
   empty: { marginTop: 24, textAlign: 'center' },

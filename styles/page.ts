@@ -10,6 +10,10 @@ export const pageStyles = StyleSheet.create({
   },
   content: {
     padding: 18,
+    paddingBottom: 32,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
   },
   title: {
     fontSize: 22,
@@ -31,7 +35,7 @@ export const pageStyles = StyleSheet.create({
   card: {
     backgroundColor: colors.white,
     borderRadius: radius.md,
-    padding: 14,
+    padding: 16,
     marginBottom: 12,
     borderWidth: 1,
     borderColor: colors.line,

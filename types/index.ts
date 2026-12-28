@@ -1,4 +1,4 @@
-export type ProductCategory = 'Serum' | 'Moisturizer' | 'Sunscreen' | 'Cleanser';
+export type ProductCategory = 'Serum' | 'Moisturizer' | 'Sunscreen' | 'Cleanser' | 'Makeup' | 'Nails' | 'Fragrance' | 'Beauty';
 
 export interface SkincareProduct {
   readonly id: string;
@@ -7,10 +7,13 @@ export interface SkincareProduct {
   price: number;
   rating: number;
   image: string;
+  description?: string;
   isReady: boolean;
   // Modul 3: diisi dari External API (opsional, data statis Modul 1-2 tidak punya)
   stock?: number;
   discountPercentage?: number;
+  /** True hanya setelah Admin menyimpan harga transaksi dan stok di Supabase. */
+  inventoryManaged?: boolean;
 }
 
 export const skincareData: SkincareProduct[] = [

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Character } from '@/types/character';
+import { colors } from '@/styles';
 
 interface CharacterCardProps {
   character: Character;
@@ -47,6 +48,6 @@ const styles = StyleSheet.create({
   info: { flex: 1, marginLeft: 12 },
   name: { fontSize: 14, fontWeight: '700', color: '#1F2937' },
   kanji: { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  favorites: { fontSize: 11, color: '#9F1239', marginTop: 6, fontWeight: '600' },
+  favorites: { fontSize: 11, color: colors.primaryDark, marginTop: 6, fontWeight: '600' },
   heart: { fontSize: 22, marginLeft: 8 },
 });

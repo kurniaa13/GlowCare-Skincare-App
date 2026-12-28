@@ -1,102 +1,41 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { colors, radius, shadow } from '@/styles';
+import React, { useEffect, useRef, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { useRouter } from 'expo-router';
+import { colors, radius } from '@/styles';
+
+const slides = [
+  { image: require('@/assets/images/banner1.jpg'), eyebrow: 'PERAWATAN HARIAN', title: 'Jaga kulit tetap terlindungi', desc: 'Buat pengingat sunscreen yang cocok untuk harimu.', path: '/local' },
+  { image: require('@/assets/images/banner2.jpg'), eyebrow: 'PILIH DENGAN YAKIN', title: 'Temukan rutinitasmu', desc: 'Baca panduan singkat sesuai kebutuhan kulit.', path: '/docs' },
+  { image: require('@/assets/images/banner3.jpg'), eyebrow: 'WAKTU UNTUK DIRI SENDIRI', title: 'Rawat diri dengan nyaman', desc: 'Simpan jadwal perawatan agar tetap konsisten.', path: '/modul4-missions' },
+];
 
 export const HeaderBanner: React.FC = () => {
-  return (
-    <View style={styles.container}>
-      <View style={styles.topRow}>
-        <View style={styles.logoCircle}>
-          <Text style={styles.logoEmoji}>🌸</Text>
-        </View>
-        <View style={styles.brandText}>
-          <Text style={styles.storeName}>GlowSpa Care</Text>
-          <Text style={styles.subTitle}>Skincare & Spa Treatment</Text>
-        </View>
-      </View>
-
-      <View style={styles.bannerCard}>
-        <View style={styles.circleBig} />
-        <View style={styles.circleSmall} />
-        <View style={styles.bannerTagPill}>
-          <Text style={styles.bannerTag}>PROMO SPESIAL</Text>
-        </View>
-        <Text style={styles.bannerTitle}>Diskon Hingga 30%</Text>
-        <Text style={styles.bannerDesc}>Khusus pembelian produk Glowing Serum hari ini!</Text>
-      </View>
-
-      <View style={styles.perkRow}>
-        {['✨ Skincare', '💆 Spa', '🎁 Promo'].map((perk) => (
-          <View key={perk} style={styles.perkChip}>
-            <Text style={styles.perkText}>{perk}</Text>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
+  const router = useRouter();
+  const ref = useRef<ScrollViewInstance>(null);
+  const [width, setWidth] = useState(0);
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (!width) return;
+    const timer = setTimeout(() => { const next = (index + 1) % slides.length; ref.current?.scrollTo({ x: next * width, animated: true }); setIndex(next); }, 5500);
+    return () => clearTimeout(timer);
+  }, [index, width]);
+  return <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+    <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(event) => width && setIndex(Math.round(event.nativeEvent.contentOffset.x / width))}>
+      {slides.map((slide) => <Pressable key={slide.path} style={[s.slide, { width }]} onPress={() => router.push(slide.path as any)}>
+        <Image source={slide.image} resizeMode="cover" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, left: 0, width: '100%', height: '100%', opacity: 0.55 }} />
+        <Text style={s.eyebrow}>{slide.eyebrow}</Text><Text style={s.title}>{slide.title}</Text><Text style={s.desc}>{slide.desc}</Text><Text style={s.link}>Pelajari ›</Text>
+      </Pressable>)}
+    </ScrollView>
+    <View style={s.dots}>{slides.map((slide, i) => <View key={slide.path} style={[s.dot, i === index && s.active]} />)}</View>
+  </View>;
 };
 
-const styles = StyleSheet.create({
-  container: { marginBottom: 16 },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  logoCircle: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.rose200,
-    ...shadow.soft,
-  },
-  logoEmoji: { fontSize: 24 },
-  brandText: { flex: 1 },
-  storeName: { fontSize: 22, fontWeight: '800', color: colors.primaryDark, letterSpacing: 0.3 },
-  subTitle: { fontSize: 12, color: colors.primaryDeep, marginTop: 1 },
-  bannerCard: {
-    backgroundColor: colors.primaryDeep,
-    borderRadius: radius.lg,
-    padding: 20,
-    overflow: 'hidden',
-    ...shadow.card,
-  },
-  circleBig: {
-    position: 'absolute',
-    right: -30,
-    top: -40,
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: 'rgba(255, 255, 255, 0.10)',
-  },
-  circleSmall: {
-    position: 'absolute',
-    right: 50,
-    bottom: -35,
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: 'rgba(201, 162, 77, 0.30)',
-  },
-  bannerTagPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.goldSoft,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-  },
-  bannerTag: { fontSize: 10, fontWeight: '800', color: '#8A6A1F', letterSpacing: 1 },
-  bannerTitle: { fontSize: 24, fontWeight: '800', color: colors.white, marginTop: 10 },
-  bannerDesc: { fontSize: 12, color: colors.rose100, marginTop: 4, maxWidth: '75%' },
-  perkRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  perkChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.rose200,
-  },
-  perkText: { fontSize: 11, fontWeight: '700', color: colors.primaryDeep },
+const s = StyleSheet.create({
+  slide: { minHeight: 154, padding: 19, borderRadius: radius.lg, backgroundColor: colors.rose100, overflow: 'hidden', justifyContent: 'center' },
+  eyebrow: { color: colors.primaryDark, fontSize: 9, fontWeight: '800', letterSpacing: 1.1 },
+  title: { maxWidth: '78%', color: colors.text, fontSize: 20, lineHeight: 25, fontWeight: '800', marginTop: 6 },
+  desc: { maxWidth: '78%', color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 4 },
+  link: { color: colors.primaryDark, fontWeight: '800', fontSize: 12, marginTop: 9 },
+  orb: { position: 'absolute', width: 116, height: 116, borderRadius: 58, backgroundColor: colors.rose300, right: -28, top: 20 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 8 }, dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.rose300 }, active: { width: 18, backgroundColor: colors.primaryDark },
 });

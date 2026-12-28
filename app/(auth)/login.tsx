@@ -7,12 +7,12 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  ScrollView,
-} from 'react-native';
+  ScrollView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { notify } from '@/lib/notify';
+import { rule, validText } from '@/lib/validation';
 import { colors, radius, shadow } from '@/styles';
 
 export default function LoginScreen() {
@@ -23,6 +23,8 @@ export default function LoginScreen() {
   const [isRegistering, setIsRegistering] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null); // pesan error inline (tampil juga di web)
+
+  const [asAdmin, setAsAdmin] = useState(false);
 
   // 1.3 CORE AUTHENTICATION ENGINE (CODELAB 3)
   const handleAuth = async () => {
@@ -41,6 +43,11 @@ export default function LoginScreen() {
 
     if (isRegistering && !cleanCallsign) {
       notify('Nama panggilan kosong', 'Isi nama panggilan untuk akun GlowSpa Care-mu.');
+      return;
+    }
+
+    if (isRegistering && (!validText('callsign', cleanCallsign) || !validText('password', cleanPassword))) {
+      notify('Periksa isian', `${rule('callsign', 'Karakter nama')}\n${rule('password', 'Karakter password')}`);
       return;
     }
 
@@ -68,13 +75,16 @@ export default function LoginScreen() {
         }
       } else {
         // 2.3 SIGN IN: MASUK KE AKUN
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email: cleanEmail,
           password: cleanPassword,
         });
 
         if (error) {
           setErrorMsg(error.message);
+        } else if ((data.user?.app_metadata?.role === 'admin') !== asAdmin) {
+          await supabase.auth.signOut();
+          notify('Pintu masuk salah', asAdmin ? 'Akun ini bukan admin.' : 'Akun admin harus masuk lewat tab Admin.');
         } else {
           router.replace('/');
         }
@@ -94,6 +104,7 @@ export default function LoginScreen() {
       <View style={styles.blobBottom} />
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.cardWrapper}>
+          <Image source={require('@/assets/images/banner1.jpg')} resizeMode="cover" style={{ width: '100%', height: 140, borderRadius: 18, marginBottom: 14 }} />
           <View style={styles.headerArea}>
             <View style={styles.logoCircle}>
               <Text style={styles.logoEmoji}>🌸</Text>
@@ -110,6 +121,17 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.formCard}>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {[false, true].map((admin) => (
+                <TouchableOpacity
+                  key={String(admin)}
+                  style={{ flex: 1, padding: 12, alignItems: 'center', borderRadius: radius.pill, backgroundColor: asAdmin === admin ? colors.primaryDark : colors.rose50 }}
+                  onPress={() => { setAsAdmin(admin); setIsRegistering(false); setErrorMsg(null); }}
+                >
+                  <Text style={{ fontWeight: '800', color: asAdmin === admin ? colors.white : colors.text }}>{admin ? 'Admin' : 'Pelanggan'}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
             {isRegistering && (
               <View style={styles.inputGroup}>
                 <Text style={styles.inputLabel}>NAMA PANGGILAN</Text>
@@ -165,7 +187,7 @@ export default function LoginScreen() {
               )}
             </TouchableOpacity>
 
-            <TouchableOpacity
+            {!asAdmin && <TouchableOpacity
               style={styles.switchModeBtn}
               onPress={() => {
                 setIsRegistering(!isRegistering);
@@ -178,7 +200,7 @@ export default function LoginScreen() {
                   ? 'Sudah punya akun? Masuk di sini'
                   : 'Belum punya akun? Daftar di sini'}
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity>}
 
             {errorMsg && (
               <View style={styles.errorBox}>
@@ -254,12 +276,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   primaryBtn: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryDark,
     paddingVertical: 14,
     borderRadius: radius.pill,
     alignItems: 'center',
     marginTop: 6,
-    boxShadow: '0 6px 14px rgba(190, 18, 60, 0.28)',
+    boxShadow: '0 6px 14px rgba(198, 95, 131, 0.22)',
   },
   primaryBtnText: { color: colors.white, fontWeight: '800', fontSize: 14 },
   switchModeBtn: { paddingVertical: 6, alignItems: 'center' },
