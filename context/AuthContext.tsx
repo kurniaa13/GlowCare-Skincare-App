@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { notify } from "@/lib/notify";
 
 // 1.2 AUTH CONTEXT INTERFACE
 interface AuthContextType {
@@ -21,14 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    // 2.1 Rehydrate existing session from Hardware Vault on app startup
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setIsLoading(false);
-    });
-
-    // 2.2 Listen to real-time Auth events (LOGIN, LOGOUT, TOKEN_REFRESH)
+    let mounted = true;
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       console.log("Auth Event Fired:", event); // 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED'
       setSession(session);
@@ -36,13 +30,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsLoading(false);
     });
 
+    // Pulihkan session tersimpan dan pastikan kegagalan storage tidak menahan splash selamanya.
+    void supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        if (!mounted) return;
+        setSession(data.session);
+        setUser(data.session?.user ?? null);
+      })
+      .catch((error: unknown) => {
+        console.error("Session restore failed:", error);
+        if (mounted) {
+          setSession(null);
+          setUser(null);
+        }
+      })
+      .finally(() => { if (mounted) setIsLoading(false); });
+
     return () => {
+      mounted = false;
       authListener.subscription.unsubscribe();
     };
   }, []);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+    } catch (error) {
+      notify('Gagal keluar', error instanceof Error ? error.message : 'Coba lagi beberapa saat.');
+    }
   };
 
   return (

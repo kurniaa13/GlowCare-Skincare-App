@@ -5,10 +5,10 @@ type StackScreenOptions = ComponentProps<typeof Stack>['screenOptions'];
 
 // Tampilan header Stack dipakai bersama oleh root layout dan nested layout (docs).
 export const stackScreenOptions: StackScreenOptions = {
-  headerStyle: { backgroundColor: '#FFF1F2' },
+  headerStyle: { backgroundColor: '#FFF0F4' },
   headerBackButtonDisplayMode: 'minimal',
-  headerTintColor: '#881337',
+  headerTintColor: '#C65F83',
   headerTitleStyle: { fontWeight: '700' },
   headerShadowVisible: false,
-  contentStyle: { backgroundColor: '#FFF1F2' },
+  contentStyle: { backgroundColor: '#FFF0F4' },
 };

@@ -8,11 +8,12 @@ export const buttonStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 18,
     paddingVertical: 12,
+    minHeight: 46,
     borderRadius: radius.pill,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryDark,
     borderWidth: 1,
-    borderColor: colors.primary,
-    boxShadow: '0 4px 10px rgba(190, 18, 60, 0.25)',
+    borderColor: colors.primaryDark,
+    boxShadow: '0 4px 10px rgba(198, 95, 131, 0.20)',
   },
   buttonOutline: {
     backgroundColor: colors.white,
@@ -34,6 +35,6 @@ export const buttonStyles = StyleSheet.create({
     color: colors.white,
   },
   textOutline: {
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 });
