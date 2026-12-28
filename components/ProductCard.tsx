@@ -46,11 +46,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   { color: item.isReady ? '#15803D' : '#B91C1C' },
                 ]}
               >
-                {item.isReady ? 'Ready' : 'Habis'}
+                {item.isReady ? `Stok ${item.stock}` : item.inventoryManaged ? 'Habis' : 'Belum aktif'}
               </Text>
             </View>
             {onToggleFavorite ? (
-              <Pressable onPress={() => onToggleFavorite(item)} hitSlop={10}>
+              <Pressable onPress={(event) => { event.stopPropagation(); onToggleFavorite(item); }} hitSlop={10}>
                 <Text style={styles.heart}>{isFavorite ? '❤️' : '🩶'}</Text>
               </Pressable>
             ) : null}
@@ -71,14 +71,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Pressable
             style={[
               styles.buyButton,
-              { backgroundColor: item.isReady ? '#BE123C' : '#9CA3AF' },
+              { backgroundColor: item.isReady ? colors.primaryDark : colors.muted },
             ]}
             disabled={!item.isReady}
-            onPress={() => onAddToCart(item.name)}
+            onPress={(event) => { event.stopPropagation(); onAddToCart(item.name); }}
           >
             <Text style={styles.buyButtonText}>+ Beli</Text>
           </Pressable>
         </View>
+        {!item.inventoryManaged ? <Text style={styles.referenceText}>Harga referensi · tunggu aktivasi Admin</Text> : null}
       </View>
     </Pressable>
   );
@@ -90,23 +91,27 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: 12,
     marginBottom: 14,
-    flexDirection: 'row',
+    width: '48.5%',
+    minHeight: 300,
     borderWidth: 1,
     borderColor: colors.line,
     ...shadow.card,
   },
   productImage: {
-    width: 104,
-    height: 104,
+    width: '100%',
+    aspectRatio: 1,
     borderRadius: radius.md,
     backgroundColor: colors.rose50,
+    resizeMode: 'contain',
   },
   details: {
     flex: 1,
-    marginLeft: 12,
+    marginTop: 8,
     justifyContent: 'space-between',
   },
   categoryRow: {
+    flexWrap: 'wrap',
+    gap: 4,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -153,6 +158,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   bottomRow: {
+    flexWrap: 'wrap',
+    gap: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -163,6 +170,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: colors.primaryDark,
   },
+  referenceText: { fontSize: 10, color: colors.muted, marginTop: 4 },
   buyButton: {
     paddingHorizontal: 14,
     paddingVertical: 7,
