@@ -1,17 +1,10 @@
 // 1.1 IMPORT SECTION
 import { createClient } from "@supabase/supabase-js";
-import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
+import { secureSessionStorage } from "./secureSessionStorage";
 
-// 1.2 HARDWARE-ENCRYPTED STORAGE ADAPTER
-const ExpoSecureStoreAdapter = {
-  getItem: (key: string) => SecureStore.getItemAsync(key),
-  setItem: (key: string, value: string) => SecureStore.setItemAsync(key, value),
-  removeItem: (key: string) => SecureStore.deleteItemAsync(key),
-};
-
-// SecureStore tidak tersedia di web, jadi di browser memakai localStorage.
-// (Hanya untuk pengujian di web; di perangkat Android/iOS tetap SecureStore.)
+// 1.2 STORAGE ADAPTER (Web fallback untuk pengujian di browser)
+// Di perangkat Android/iOS tetap menggunakan secureSessionStorage (Keystore / Keychain).
 const WebStorageAdapter = {
   getItem: (key: string) => Promise.resolve(globalThis.localStorage?.getItem(key) ?? null),
   setItem: (key: string, value: string) =>
@@ -31,7 +24,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // 1.3 INITIALIZE SUPABASE CLIENT SINGLETON
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    storage: Platform.OS === "web" ? WebStorageAdapter : ExpoSecureStoreAdapter,
+    storage: Platform.OS === "web" ? WebStorageAdapter : secureSessionStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,

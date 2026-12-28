@@ -31,7 +31,14 @@
         {
           "locationWhenInUsePermission": "GlowSpa Care memerlukan lokasimu untuk menemukan outlet terdekat."
         }
-      ]
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#BE123C"
+        }
+      ],
+      "expo-secure-store"
     ],
     "scheme": "glowspa"
   }

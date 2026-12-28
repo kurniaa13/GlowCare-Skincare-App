@@ -20,7 +20,7 @@ import { notify } from '@/lib/notify';
 import { sortOutletsByDistance } from '@/utils/geo';
 import { colors, radius, shadow } from '@/styles';
 
-// 1.2 EXPORT DEFAULT FUNCTION
+
 export default function LocationScreen() {
   // 2.1 STATE DECLARATION
   // Awalnya null: lokasi baru ada setelah tombol ditekan dan izin diberikan.
@@ -59,7 +59,7 @@ export default function LocationScreen() {
     : [];
   const nearest = ranked[0];
 
-  // 2.3 MAIN RENDER SECTION
+
   return (
     // 3.1 MAIN VIEW COMPONENT
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>

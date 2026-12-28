@@ -1,10 +1,18 @@
 // 1.1 IMPORT SECTION
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { stackScreenOptions } from '@/styles';
+// Modul 6: import ini juga menjalankan setNotificationHandler (handler foreground) di tingkat atas.
+import {
+  ensureAndroidChannel,
+  isNotificationSupported,
+  routeToMissionScreen,
+  type NotificationPayload,
+} from '@/lib/notificationService';
 
 function RootLayoutNav() {
   const { session, isLoading } = useAuth();
@@ -25,6 +33,60 @@ function RootLayoutNav() {
       router.replace('/');
     }
   }, [session, isLoading, segments, router]);
+
+  // 1.2b MODUL 6: NOTIFICATION LISTENERS (foreground, background, cold start)
+  // Payload disimpan dulu di pendingPayload, lalu baru di-route setelah sesi siap.
+  // Tujuannya: saat cold start, Supabase masih memuat sesi (isLoading) dan route guard
+  // bisa melempar ke /login; payload tidak boleh hilang karena itu.
+  const pendingPayload = useRef<NotificationPayload | null>(null);
+  const [pendingTick, setPendingTick] = useState(0);
+
+  useEffect(() => {
+    if (!isNotificationSupported) return;
+    ensureAndroidChannel();
+
+    const queueRoute = (data: NotificationPayload | undefined) => {
+      pendingPayload.current = data ?? {};
+      setPendingTick((t) => t + 1);
+    };
+
+    // (1) COLD START: aplikasi dibuka dari keadaan mati dengan mengetuk notifikasi
+    const launchResponse = Notifications.getLastNotificationResponse();
+    if (launchResponse) {
+      const data = launchResponse.notification.request.content.data as NotificationPayload;
+      console.log('App launched from killed state by notification:', data);
+      queueRoute(data);
+      Notifications.clearLastNotificationResponse(); // cegah diproses ulang saat remount
+    }
+
+    // (2) FOREGROUND: notifikasi tiba saat aplikasi sedang dibuka (banner dari handler)
+    const notificationListener = Notifications.addNotificationReceivedListener((notification) => {
+      console.log('Foreground notification received:', notification.request.content);
+    });
+
+    // (3) TAP: pengguna mengetuk notifikasi (latar depan / latar belakang)
+    const responseListener = Notifications.addNotificationResponseReceivedListener((response) => {
+      const data = response.notification.request.content.data as NotificationPayload;
+      console.log('Notification tapped with payload:', data);
+      queueRoute(data);
+      Notifications.clearLastNotificationResponse();
+    });
+
+    // (4) CLEANUP: hindari listener "zombie" & memory leak
+    return () => {
+      notificationListener.remove();
+      responseListener.remove();
+    };
+  }, []);
+
+  // Codelab 3: jalankan dispatcher setelah sesi siap
+  useEffect(() => {
+    if (isLoading || !session || !pendingPayload.current) return;
+    const data = pendingPayload.current;
+    pendingPayload.current = null;
+    const target = routeToMissionScreen(router, data);
+    console.log('Notification routed to:', target);
+  }, [pendingTick, session, isLoading, router]);
 
   // 1.3 INITIAL LOADING SPLASH STATE
   if (isLoading) {
@@ -52,8 +114,11 @@ function RootLayoutNav() {
         <Stack.Screen name="modul4-vault" options={{ title: 'Brankas Token' }} />
         <Stack.Screen name="modul4-cloud" options={{ title: 'Cek Koneksi Cloud' }} />
         <Stack.Screen name="modul4-missions" options={{ title: 'Jadwal Perawatan' }} />
-        {/* Modul 5: Device Access (expo-location + expo-notifications) */}
+        {/* Modul 5: Device Access (expo-location) */}
         <Stack.Screen name="location" options={{ title: 'Outlet Terdekat' }} />
+        {/* Modul 6: Push Notification */}
+        <Stack.Screen name="local" options={{ title: 'Pengingat Skincare' }} />
+        <Stack.Screen name="push" options={{ title: 'Push Notification' }} />
       </Stack>
     </>
   );

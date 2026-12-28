@@ -70,3 +70,7 @@ app/character-explorer/             Layout, index, search, favorites, character/
 Kategori Serum/Moisturizer/Sunscreen/Cleanser ditentukan dari nama/deskripsi/tag produk API (`detectCategory`).
 Harga API (US$) dikonversi ke Rupiah dengan kurs tetap `USD_TO_IDR` di `utils/format.ts`.
 Instal paket tambahan (sudah tercatat di package.json): `npx expo install @react-native-async-storage/async-storage`
+
+## Modul 6 - Push Notification
+
+Pengingat skincare lokal (`/local`), token & uji push (`/push`), dan routing payload notifikasi di `app/_layout.tsx`. Detail lengkap: **MODUL6.md**.
